@@ -1,0 +1,35 @@
+services:
+  mysql-colegio:
+    image: docker.io/library/mysql:9.5
+    container_name: mysql-colegio
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: colegio
+      MYSQL_USER: colegio
+      MYSQL_PASSWORD: colegio123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-datos:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  colegio-api:
+    build: .
+    image: localhost/colegio-api
+    container_name: colegio-api
+    environment:
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:mysql://mysql-colegio:3306/colegio
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql-colegio:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  mysql-datos:
+    name: mysql-datos
