@@ -6,6 +6,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -55,5 +56,20 @@ public class ProfesorResource {
         profesor.nombre = datos.nombre;
         profesor.especialidad = datos.especialidad;
         return profesor;
+    }
+        @DELETE
+    @Path("/{id}")
+    @Transactional
+    public void borrar(@PathParam("id") Long id) {
+        Profesor profesor = Profesor.findById(id);
+        if (profesor == null) {
+            throw new NotFoundException("El profesor no existe");
+        }
+        List<Materia> materias = Materia.list("profesor.id", id);
+        for (Materia materia : materias) {
+            Nota.delete("materia.id", materia.id);
+            materia.delete();
+        }
+        profesor.delete();
     }
 }

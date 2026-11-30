@@ -10,6 +10,7 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import java.util.List;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import jakarta.validation.Valid;
@@ -59,5 +60,17 @@ public class AlumnoResource {
         alumno.nombre = datos.nombre;
         alumno.grado = datos.grado;
         return alumno;
+    }
+
+    @DELETE
+    @Path("/{id}")
+    @Transactional
+    public void borrar(@PathParam("id") Long id) {
+        Alumno alumno = Alumno.findById(id);
+        if (alumno == null) {
+            throw new NotFoundException("El alumno no existe");
+        }
+        Nota.delete("alumno.id", id);
+        alumno.delete();
     }
 }

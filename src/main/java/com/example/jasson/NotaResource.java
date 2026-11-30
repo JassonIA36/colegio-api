@@ -7,6 +7,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -65,5 +66,15 @@ public class NotaResource {
         }
         nota.valor = datos.valor;
         return nota;
+    }
+        @DELETE
+    @Path("/{id}")
+    @Transactional
+    public void borrar(@PathParam("id") Long id) {
+        Nota nota = Nota.findById(id);
+        if (nota == null) {
+            throw new NotFoundException("La nota no existe");
+        }
+        nota.delete();
     }
 }

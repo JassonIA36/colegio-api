@@ -6,6 +6,7 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -59,4 +60,16 @@ public class MateriaResource {
         }
         return materia;
     }
+        @DELETE
+    @Path("/{id}")
+    @Transactional
+    public void borrar(@PathParam("id") Long id) {
+        Materia materia = Materia.findById(id);
+        if (materia == null) {
+            throw new NotFoundException("La materia no existe");
+        }
+        Nota.delete("materia.id", id);
+        materia.delete();
+    }
+    
 }
